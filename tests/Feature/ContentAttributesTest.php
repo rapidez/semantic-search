@@ -14,30 +14,6 @@ use TorMorten\Eventy\Facades\Eventy;
 
 class ContentAttributesTest extends TestCase
 {
-    /**
-     * @param  Application  $app
-     * @return array<int, class-string>
-     */
-    protected function getPackageProviders($app): array
-    {
-        return [
-            EventServiceProvider::class,
-            SemanticSearchServiceProvider::class,
-        ];
-    }
-
-    /**
-     * @param  Application  $app
-     */
-    protected function defineEnvironment($app): void
-    {
-        $app['config']->set('rapidez.semantic-search.semantic.model_id', 'test-model');
-        $app['config']->set('rapidez.semantic-search.content_attributes', [
-            'Merk'  => 'brand',
-            'Kleur' => 'supplier_color',
-        ]);
-    }
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -97,5 +73,29 @@ class ContentAttributesTest extends TestCase
         ]);
 
         $this->assertStringContainsString('Merk: Basil. Kleur: Zwart', $data['semantic_search_content']);
+    }
+
+    /**
+     * @param  Application  $app
+     * @return array<int, class-string>
+     */
+    protected function getPackageProviders($app): array
+    {
+        return [
+            EventServiceProvider::class,
+            SemanticSearchServiceProvider::class,
+        ];
+    }
+
+    /**
+     * @param  Application  $app
+     */
+    protected function defineEnvironment($app): void
+    {
+        $app['config']->set('rapidez.semantic-search.semantic.model_id', 'test-model');
+        $app['config']->set('rapidez.semantic-search.content_attributes', [
+            'Merk'  => 'brand',
+            'Kleur' => 'supplier_color',
+        ]);
     }
 }

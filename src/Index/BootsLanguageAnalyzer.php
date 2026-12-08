@@ -32,6 +32,59 @@ trait BootsLanguageAnalyzer
         return config()->string("rapidez.semantic-search.languages.{$language}.{$key}", $default);
     }
 
+    /**
+     * @return array{search_attributes: list<string>, category_attribute: bool, product_type_boost: bool}
+     */
+    protected static function projectSearchkitConfig(): array
+    {
+        return [
+            'search_attributes' => array_values(collect(config()->array('rapidez.searchkit.search_attributes', []))
+                ->map(fn ($attribute): string => is_string($attribute) ? $attribute : (string) ($attribute['field'] ?? ''))
+                ->intersect(['name.language', 'semantic_search_compound_heads', 'semantic_search_compound_modifiers', 'semantic_search_product_type'])
+                ->all()),
+            'category_attribute' => (bool) config()
+                ->array('rapidez.searchkit.category_attribute.fields', []),
+            'product_type_boost' => (bool) config()
+                ->array('rapidez.searchkit.product_type_boost.fields', []),
+        ];
+    }
+
+    /**
+     * @param  array{search_attributes: list<string>, category_attribute: bool, product_type_boost: bool}  $projectConfig
+     */
+    protected static function applySearchkitDefaults(array $projectConfig): void
+    {
+        $searchAttributes = collect(config()->array('rapidez.searchkit.search_attributes', []))
+            ->keyBy(fn ($attribute): string => is_string($attribute) ? $attribute : (string) ($attribute['field'] ?? ''));
+
+        Config::set('rapidez.searchkit.search_attributes', $searchAttributes->merge(collect([
+            'name.language'                      => ['field' => 'name.language', 'weight' => config()->float('rapidez.semantic-search.language_field_weight', 8.0)],
+            'semantic_search_compound_heads'     => ['field' => 'semantic_search_compound_heads', 'weight' => config()->float('rapidez.semantic-search.compound_heads_weight', 6.0)],
+            'semantic_search_compound_modifiers' => ['field' => 'semantic_search_compound_modifiers', 'weight' => config()->float('rapidez.semantic-search.compound_modifiers_weight', 3.0)],
+            'semantic_search_product_type'       => ['field' => 'semantic_search_product_type', 'weight' => config()->float('rapidez.semantic-search.product_type_weight', 10.0)],
+        ])->except($projectConfig['search_attributes']))->values()->all());
+
+        Config::set('rapidez.searchkit.no_fuzzy_attributes', collect(config()->array('rapidez.searchkit.no_fuzzy_attributes', []))
+            ->push('name.language', 'semantic_search_compound_heads', 'semantic_search_compound_modifiers', 'semantic_search_product_type')
+            ->unique()
+            ->values()
+            ->all());
+
+        if (! $projectConfig['category_attribute']) {
+            Config::set('rapidez.searchkit.category_attribute', [
+                'fields' => ['category_lvl2.language', 'category_lvl3.language'],
+                'weight' => config()->integer('rapidez.semantic-search.category_weight', 8),
+            ]);
+        }
+
+        if (! $projectConfig['product_type_boost']) {
+            Config::set('rapidez.searchkit.product_type_boost', [
+                'fields' => ['semantic_search_product_type', 'category_lvl2.language', 'category_lvl3.language'],
+                'factor' => config()->integer('rapidez.semantic-search.product_type_boost_factor', 3),
+            ]);
+        }
+    }
+
     protected function bootLanguageAnalyzer(): static
     {
         // Static closures: To prevent Eventy from serializing the $this context.
@@ -172,58 +225,5 @@ trait BootsLanguageAnalyzer
         static::applySearchkitDefaults($this->projectSearchkitConfig);
 
         return $this;
-    }
-
-    /**
-     * @return array{search_attributes: list<string>, category_attribute: bool, product_type_boost: bool}
-     */
-    protected static function projectSearchkitConfig(): array
-    {
-        return [
-            'search_attributes' => array_values(collect(config()->array('rapidez.searchkit.search_attributes', []))
-                ->map(fn ($attribute): string => is_string($attribute) ? $attribute : (string) ($attribute['field'] ?? ''))
-                ->intersect(['name.language', 'semantic_search_compound_heads', 'semantic_search_compound_modifiers', 'semantic_search_product_type'])
-                ->all()),
-            'category_attribute' => (bool) config()
-                ->array('rapidez.searchkit.category_attribute.fields', []),
-            'product_type_boost' => (bool) config()
-                ->array('rapidez.searchkit.product_type_boost.fields', []),
-        ];
-    }
-
-    /**
-     * @param  array{search_attributes: list<string>, category_attribute: bool, product_type_boost: bool}  $projectConfig
-     */
-    protected static function applySearchkitDefaults(array $projectConfig): void
-    {
-        $searchAttributes = collect(config()->array('rapidez.searchkit.search_attributes', []))
-            ->keyBy(fn ($attribute): string => is_string($attribute) ? $attribute : (string) ($attribute['field'] ?? ''));
-
-        Config::set('rapidez.searchkit.search_attributes', $searchAttributes->merge(collect([
-            'name.language'                      => ['field' => 'name.language', 'weight' => config()->float('rapidez.semantic-search.language_field_weight', 8.0)],
-            'semantic_search_compound_heads'     => ['field' => 'semantic_search_compound_heads', 'weight' => config()->float('rapidez.semantic-search.compound_heads_weight', 6.0)],
-            'semantic_search_compound_modifiers' => ['field' => 'semantic_search_compound_modifiers', 'weight' => config()->float('rapidez.semantic-search.compound_modifiers_weight', 3.0)],
-            'semantic_search_product_type'       => ['field' => 'semantic_search_product_type', 'weight' => config()->float('rapidez.semantic-search.product_type_weight', 10.0)],
-        ])->except($projectConfig['search_attributes']))->values()->all());
-
-        Config::set('rapidez.searchkit.no_fuzzy_attributes', collect(config()->array('rapidez.searchkit.no_fuzzy_attributes', []))
-            ->push('name.language', 'semantic_search_compound_heads', 'semantic_search_compound_modifiers', 'semantic_search_product_type')
-            ->unique()
-            ->values()
-            ->all());
-
-        if (! $projectConfig['category_attribute']) {
-            Config::set('rapidez.searchkit.category_attribute', [
-                'fields' => ['category_lvl2.language', 'category_lvl3.language'],
-                'weight' => config()->integer('rapidez.semantic-search.category_weight', 8),
-            ]);
-        }
-
-        if (! $projectConfig['product_type_boost']) {
-            Config::set('rapidez.searchkit.product_type_boost', [
-                'fields' => ['semantic_search_product_type', 'category_lvl2.language', 'category_lvl3.language'],
-                'factor' => config()->integer('rapidez.semantic-search.product_type_boost_factor', 3),
-            ]);
-        }
     }
 }

@@ -13,25 +13,6 @@ use TorMorten\Eventy\Facades\Eventy;
 
 class StoreConfigTest extends TestCase
 {
-    /**
-     * @param  array<string, mixed>  $store
-     */
-    protected function setStore(array $store): void
-    {
-        config()->set('rapidez.store', $store['store_id']);
-        Event::dispatch('rapidez:store-set', [$store]);
-    }
-
-    /**
-     * @return array<string, float|int|string>
-     */
-    protected function searchAttributeWeights(): array
-    {
-        return collect(config()->array('rapidez.searchkit.search_attributes'))
-            ->mapWithKeys(fn ($attribute): array => [$attribute['field'] => $attribute['weight']])
-            ->all();
-    }
-
     #[Test]
     public function it_applies_the_config_filter_when_the_store_is_set(): void
     {
@@ -99,6 +80,25 @@ class StoreConfigTest extends TestCase
 
         $this->assertSame(1, $this->searchAttributeWeights()['name.language']);
         $this->assertSame(['fields' => ['brand'], 'factor' => 7], config('rapidez.searchkit.product_type_boost'));
+    }
+
+    /**
+     * @param  array<string, mixed>  $store
+     */
+    protected function setStore(array $store): void
+    {
+        config()->set('rapidez.store', $store['store_id']);
+        Event::dispatch('rapidez:store-set', [$store]);
+    }
+
+    /**
+     * @return array<string, float|int|string>
+     */
+    protected function searchAttributeWeights(): array
+    {
+        return collect(config()->array('rapidez.searchkit.search_attributes'))
+            ->mapWithKeys(fn ($attribute): array => [$attribute['field'] => $attribute['weight']])
+            ->all();
     }
 
     /**
