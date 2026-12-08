@@ -15,18 +15,6 @@ use TorMorten\Eventy\Facades\Eventy;
 
 class LanguageAnalyzerTest extends TestCase
 {
-    /**
-     * @param  Application  $app
-     * @return array<int, class-string>
-     */
-    protected function getPackageProviders($app): array
-    {
-        return [
-            EventServiceProvider::class,
-            SemanticSearchServiceProvider::class,
-        ];
-    }
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -126,5 +114,17 @@ class LanguageAnalyzerTest extends TestCase
         $analysis = Eventy::filter('index.product.settings', [])['index']['analysis'];
 
         $this->assertSame('whitespace_nl', $analysis['analyzer']['language']['tokenizer']);
+    }
+
+    /**
+     * @param  Application  $app
+     * @return array<int, class-string>
+     */
+    protected function getPackageProviders($app): array
+    {
+        return [
+            EventServiceProvider::class,
+            SemanticSearchServiceProvider::class,
+        ];
     }
 }
