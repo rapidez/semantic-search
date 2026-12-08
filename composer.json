@@ -1,16 +1,17 @@
 {
-    "name": ":vendor_slug/:package_slug",
-    "description": ":package_description",
+    "name": "rapidez/semantic-search",
+    "description": "Semantic (vector) search for Rapidez product search via OpenSearch",
     "keywords": [
         "rapidez",
-        ":package_slug"
+        "semantic-search",
+        "opensearch"
     ],
-    "homepage": "https://github.com/:vendor_slug/:package_slug",
+    "homepage": "https://github.com/rapidez/semantic-search",
     "license": "GPL-3.0-or-later",
     "authors": [
         {
-            "name": ":author_name",
-            "email": "author@domain.com",
+            "name": "indy koning",
+            "email": "indy@justbetter.nl",
             "role": "Developer"
         }
     ],
@@ -18,28 +19,43 @@
     "prefer-stable": true,
     "require": {
         "php": "^8.2",
-        "rapidez/core": "^5.0"
+        "illuminate/console": "^12.50|^13.0",
+        "illuminate/support": "^12.50|^13.0",
+        "opensearch-project/opensearch-php": "^2.0",
+        "rapidez/core": "^5.0",
+        "rapidez/laravel-scout-elasticsearch": "^1.0",
+        "tormjens/eventy": "^0.8"
     },
     "autoload": {
         "psr-4": {
-            "VendorName\\Skeleton\\": "src"
+            "Rapidez\\SemanticSearch\\": "src"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Rapidez\\SemanticSearch\\Tests\\": "tests"
         }
     },
     "config": {
         "sort-packages": true,
         "allow-plugins": {
-            "php-http/discovery": true
+            "php-http/discovery": true,
+            "rapidez/composer-template-diff-plugin": true
         }
     },
     "extra": {
         "laravel": {
             "providers": [
-                "VendorName\\Skeleton\\SkeletonServiceProvider"
+                "Rapidez\\SemanticSearch\\SemanticSearchServiceProvider"
             ]
         }
     },
     "require-dev": {
+        "driftingly/rector-laravel": "^2.7",
         "larastan/larastan": "^3.9",
-        "rapidez/coding-standards": "^1.0"
+        "laravel/pint": "^1.32",
+        "orchestra/testbench": "^11.3",
+        "rapidez/coding-standards": "^1.0",
+        "rector/rector": "^2.8"
     }
 }
