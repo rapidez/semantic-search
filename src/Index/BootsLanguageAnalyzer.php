@@ -139,7 +139,9 @@ trait BootsLanguageAnalyzer
             // What the product is: product names don't always say it's e.g. an e-bike,
             // the configured type attributes and the last category step do.
             $data['semantic_search_product_type'] = collect([
-                ...collect($productTypeAttributes)->flatMap(fn ($attribute) => Arr::wrap($data[$attribute] ?? [])),
+                ...collect($productTypeAttributes)
+                    ->flatMap(fn ($attribute) => Arr::wrap($data[$attribute] ?? []))
+                    ->map(fn ($value) => is_int($value) || is_float($value) ? (string) $value : $value),
                 ...collect($data)
                     ->filter(fn ($value, $key): bool => str_starts_with((string) $key, 'category_lvl'))
                     ->flatten()
