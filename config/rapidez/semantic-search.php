@@ -106,6 +106,20 @@ return [
     // still finds the compound word "bakfiets".
     'join_query_words' => true,
 
+    // How many words of the search query have to match in the keyword queries, see:
+    // https://docs.opensearch.org/latest/query-dsl/minimum-should-match/
+    // Disabled (null) by default: any word matches. For example "2<-25%" requires all words
+    // up to 2 words, and 75% of the words for longer queries, so "handpomp vet" doesn't show every "handpomp".
+    'minimum_should_match' => null,
+
+    // For queries with multiple words: all words have to match, spread over these fields.
+    // Disabled (no fields) by default. With the compound word fields "ontvetter bak" finds "ontvetterbak":
+    // 'fields' => ['name.language^8', 'semantic_search_compound_heads^6', 'semantic_search_compound_modifiers^3'],
+    'compound_cross_fields' => [
+        'fields' => [],
+        'boost'  => 2,
+    ],
+
     // Extra OpenSearch char filters for the language analyzers, keyed by name. They run
     // before tokenizing, at index and search time, for example to make "e-bike",
     // "e bike" and "ebike" the same word:

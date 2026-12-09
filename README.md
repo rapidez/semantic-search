@@ -59,6 +59,8 @@ The most important options in `config/rapidez/semantic-search.php`:
 | `content_attributes` | `'Label' => 'attribute_code'` pairs in the embedded text, most important first |
 | `decompound_source_attributes` | Attributes used to generate the compound word list |
 | `boost_attributes` | `'attribute_code' => factor`, boosts products with a value for the attribute |
+| `minimum_should_match` | How many words of the query have to match. Disabled (`null`, any word matches) by default. For example `2<-25%`: all words up to 2 words, 75% for longer queries |
+| `compound_cross_fields` | `fields` and `boost` of the query that matches all words over the name and the compound word parts, so "ontvetter bak" finds "ontvetterbak". Disabled (no fields) by default |
 | `char_filters` | Extra OpenSearch char filters, for example to make "e-bike" and "ebike" the same |
 | `*_weight`, `product_type_boost_factor` | Weights of the fields this package adds to `rapidez.searchkit` |
 

@@ -74,6 +74,11 @@ export function keywordQueryMatch(query, search_attributes, fuzziness) {
             })
     }
 
+    // How many words of the query have to match, e.g. "2<-25%": all words up to 2 words, 75% for longer queries.
+    const minimumShouldMatch = window.config['semantic-search']?.minimum_should_match
+        ? { minimum_should_match: window.config['semantic-search'].minimum_should_match }
+        : {}
+
     return {
         bool: {
             should: [
@@ -85,6 +90,7 @@ export function keywordQueryMatch(query, search_attributes, fuzziness) {
                                     query,
                                     fields: getFieldsMap(1, (field) => !noFuzzyAttributes.includes(field)),
                                     fuzziness: fuzziness,
+                                    ...minimumShouldMatch,
                                 },
                             },
                             ...(noFuzzyAttributes.length
@@ -93,6 +99,7 @@ export function keywordQueryMatch(query, search_attributes, fuzziness) {
                                           multi_match: {
                                               query,
                                               fields: getFieldsMap(1, (field) => noFuzzyAttributes.includes(field)),
+                                              ...minimumShouldMatch,
                                           },
                                       },
                                   ]
@@ -102,6 +109,7 @@ export function keywordQueryMatch(query, search_attributes, fuzziness) {
                                     query,
                                     fields: getFieldsMap(0.5),
                                     type: 'bool_prefix',
+                                    ...minimumShouldMatch,
                                 },
                             },
                         ],
@@ -116,6 +124,7 @@ export function keywordQueryMatch(query, search_attributes, fuzziness) {
                 },
                 ...joinedQueryMatch(query, getFieldsMap(2)),
                 ...crossFieldsQueryMatch(query),
+                ...compoundQueryMatch(query),
                 ...categoryQueryMatch(query),
                 ...semanticQueryMatch(query),
             ],
@@ -164,6 +173,25 @@ function crossFieldsQueryMatch(query) {
                 fields: crossFields.fields,
                 operator: 'and',
                 boost: crossFields.weight ?? 1,
+            },
+        },
+    ]
+}
+
+function compoundQueryMatch(query) {
+    const compound = window.config['semantic-search']?.compound_cross_fields
+    if (!compound?.fields?.length || query.trim().split(/\s+/).length < 2) {
+        return []
+    }
+
+    return [
+        {
+            multi_match: {
+                query,
+                type: 'cross_fields',
+                fields: compound.fields,
+                operator: 'and',
+                boost: compound.boost ?? 1,
             },
         },
     ]
