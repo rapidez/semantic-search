@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Rapidez\SemanticSearch\Commands;
 
-use Illuminate\Console\Attributes\Description;
-use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -30,14 +28,16 @@ use RuntimeException;
 /**
  * @phpstan-import-type Registration from ModelSetupState
  */
-#[Description('Download, register, upload and deploy an embedding model in OpenSearch for semantic search')]
-#[Signature('rapidez:semantic-search:setup-model
+class SetupSemanticSearchModelCommand extends Command
+{
+    protected $signature = 'rapidez:semantic-search:setup-model
         {--model= : HuggingFace model repo to register, defaults to config(rapidez.semantic-search.semantic.model)}
         {--onnx-file= : Path of the ONNX file in the repo, defaults to the model preset or onnx/model.onnx}
         {--chunk-size=10000000 : Upload chunk size in bytes, OpenSearch splits larger uploads anyway}
-        {--keep-download : Keep the downloaded model files afterwards instead of deleting them}')]
-class SetupSemanticSearchModelCommand extends Command
-{
+        {--keep-download : Keep the downloaded model files afterwards instead of deleting them}';
+
+    protected $description = 'Download, register, upload and deploy an embedding model in OpenSearch for semantic search';
+
     public function handle(
         ProxyClient $proxy,
         ModelSetupStateStore $stateStore,

@@ -8,3 +8,6 @@ parameters:
     checkConfigTypes: true
     configDirectories:
         - config
+    ignoreErrors:
+        - '#^Result of static method TorMorten\\Eventy\\Events::#'
+    reportUnmatchedIgnoredErrors: false

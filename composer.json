@@ -21,7 +21,7 @@
         "php": "^8.2",
         "illuminate/console": "^12.50|^13.0",
         "illuminate/support": "^12.50|^13.0",
-        "opensearch-project/opensearch-php": "^2.0",
+        "opensearch-project/opensearch-php": "^2.4",
         "rapidez/core": "^5.0",
         "rapidez/laravel-scout-elasticsearch": "^1.0",
         "tormjens/eventy": "^0.8"
@@ -55,7 +55,7 @@
         "larastan/larastan": "^3.9",
         "laravel/pint": "^1.32",
         "orchestra/testbench": "^11.3",
-        "rapidez/coding-standards": "^1.0",
+        "rapidez/coding-standards": "^1.0.2",
         "rector/rector": "^2.8"
     }
 }

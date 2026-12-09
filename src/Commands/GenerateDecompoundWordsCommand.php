@@ -7,8 +7,6 @@ namespace Rapidez\SemanticSearch\Commands;
 use Elastic\Elasticsearch\Client as ElasticsearchClient;
 use Elastic\Elasticsearch\Response\Elasticsearch as ElasticsearchResponse;
 use Http\Promise\Promise;
-use Illuminate\Console\Attributes\Description;
-use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use OpenSearch\Client as OpenSearchClient;
@@ -17,10 +15,12 @@ use Rapidez\Core\Models\Store;
 use Rapidez\ScoutElasticSearch\Creator\ProxyClient;
 use RuntimeException;
 
-#[Description('Generate the word list used to split compound words like "veiligheidsschoen" in the product index')]
-#[Signature('rapidez:semantic-search:decompound-words {--s|store=1 : The Magento store ID to read the product index from}')]
 class GenerateDecompoundWordsCommand extends Command
 {
+    protected $signature = 'rapidez:semantic-search:decompound-words {--s|store=1 : The Magento store ID to read the product index from}';
+
+    protected $description = 'Generate the word list used to split compound words like "veiligheidsschoen" in the product index';
+
     public function handle(ProxyClient $proxy): int
     {
         $client = $proxy->getInheritance();

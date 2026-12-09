@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Rapidez\SemanticSearch\Commands;
 
-use Illuminate\Console\Attributes\Description;
-use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use OpenSearch\Client as OpenSearchClient;
 use Rapidez\ScoutElasticSearch\Creator\ProxyClient;
@@ -14,13 +12,15 @@ use Rapidez\SemanticSearch\Actions\ListModelsAction;
 use Rapidez\SemanticSearch\Actions\UndeployAndDeleteModelAction;
 use Rapidez\SemanticSearch\Support\ClusterResourceName;
 
-#[Description('Undeploy and delete embedding models that are no longer used, to free the memory they take in OpenSearch')]
-#[Signature('rapidez:semantic-search:remove-model
-        {model_ids?* : Model ids to remove, asks which ones when empty}
-        {--all : Also show models of other installations on this cluster, not only the ones with this SCOUT_PREFIX}
-        {--force : Remove without asking for confirmation, except for the model in use}')]
 class RemoveSemanticSearchModelCommand extends Command
 {
+    protected $signature = 'rapidez:semantic-search:remove-model
+        {model_ids?* : Model ids to remove, asks which ones when empty}
+        {--all : Also show models of other installations on this cluster, not only the ones with this SCOUT_PREFIX}
+        {--force : Remove without asking for confirmation, except for the model in use}';
+
+    protected $description = 'Undeploy and delete embedding models that are no longer used, to free the memory they take in OpenSearch';
+
     public function handle(
         ProxyClient $proxy,
         ListModelsAction $listModels,

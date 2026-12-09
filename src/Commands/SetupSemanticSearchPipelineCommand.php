@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Rapidez\SemanticSearch\Commands;
 
-use Illuminate\Console\Attributes\Description;
-use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use OpenSearch\Client as OpenSearchClient;
 use Rapidez\ScoutElasticSearch\Creator\ProxyClient;
 use Rapidez\SemanticSearch\Actions\CreateOrUpdatePipelineAction;
 
-#[Description('Create or update the OpenSearch ingest pipeline that creates the product vectors')]
-#[Signature('rapidez:semantic-search:pipeline')]
 class SetupSemanticSearchPipelineCommand extends Command
 {
+    protected $signature = 'rapidez:semantic-search:pipeline';
+
+    protected $description = 'Create or update the OpenSearch ingest pipeline that creates the product vectors';
+
     public function handle(ProxyClient $proxy, CreateOrUpdatePipelineAction $createOrUpdatePipeline): int
     {
         $client = $proxy->getInheritance();

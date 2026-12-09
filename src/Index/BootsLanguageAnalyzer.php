@@ -90,7 +90,12 @@ trait BootsLanguageAnalyzer
         // Static closures: To prevent Eventy from serializing the $this context.
         $language = static fn (): string => substr((string) Rapidez::config('general/locale/code'), 0, 2);
         $lines = static fn (string $file): array => file_exists($file) ? (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: []) : [];
-        $words = static fn (): array => Eventy::filter('semantic-search.decompound_words', $lines(resource_path('search/decompound/' . $language() . '.txt')), $language());
+        $words = static function () use ($language, $lines): array {
+            /** @var array<int, string> $words */
+            $words = Eventy::filter('semantic-search.decompound_words', $lines(resource_path('search/decompound/' . $language() . '.txt')), $language());
+
+            return $words;
+        };
 
         Eventy::addFilter('index.product.settings', static function ($settings) use ($language, $lines): array {
             if (! $config = config()->array('rapidez.semantic-search.languages', [])[$language()] ?? null) {
@@ -98,6 +103,7 @@ trait BootsLanguageAnalyzer
             }
 
             // Words the stemmer cuts wrong, like "fiets" to "fiet" while "fietsen" becomes "fiets"
+            /** @var array<int, string> $overrides Eventy documents filter() as void */
             $overrides = Eventy::filter('semantic-search.stemmer_overrides', $lines(resource_path('search/stemmer/' . $language() . '.txt')), $language());
             $charFilters = config()->array('rapidez.semantic-search.char_filters', []);
             $charFilterNames = array_map(fn (int|string $name): string => 'language_' . $name, array_keys($charFilters));
