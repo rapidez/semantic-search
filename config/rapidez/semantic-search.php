@@ -6,23 +6,28 @@ return [
     'semantic' => [
         'model'    => env('OPENSEARCH_EMBEDDING_MODEL', 'intfloat/multilingual-e5-small'),
         'model_id' => env('OPENSEARCH_EMBEDDING_MODEL_ID'),
+
         // Namespaced with SCOUT_PREFIX: the OpenSearch/Elasticsearch cluster used for testing is
         // shared across multiple Rapidez installations, so an un-namespaced pipeline id would
         // collide between them.
         'pipeline' => implode('_', array_filter([env('SCOUT_PREFIX'), 'rapidez-semantic-search-product-embedding'])),
+
         // These have to match the model, these defaults are for intfloat/multilingual-e5-small.
         // "php artisan rapidez:semantic-search:setup-model" writes them to the .env file.
         'dimension'      => (int) env('OPENSEARCH_EMBEDDING_MODEL_DIMENSION', 384),
         'query_prefix'   => (string) env('OPENSEARCH_EMBEDDING_QUERY_PREFIX', 'query: '),
         'passage_prefix' => (string) env('OPENSEARCH_EMBEDDING_PASSAGE_PREFIX', 'passage: '),
+
         // Number of nearest products the semantic match is applied to. The similarity
         // scores differ per query, so a fixed threshold alone drops good matches for
         // some queries ("backpack") and lets noise through for others. Set to null to
         // only use the min_score below.
         'k' => 30,
+
         // Minimum similarity score: (1 + cosine similarity) / 2, below this it's noise.
         // Each model has its own range of scores, see model_presets below.
         'min_score' => (float) env('OPENSEARCH_EMBEDDING_MIN_SCORE', 0.905),
+
         // Multiplier for the score above the min_score so it counts against the keyword score.
         'scale' => (int) env('OPENSEARCH_EMBEDDING_SCALE', 3000),
 
