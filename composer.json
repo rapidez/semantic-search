@@ -22,7 +22,7 @@
         "illuminate/console": "^12.50|^13.0",
         "illuminate/support": "^12.50|^13.0",
         "opensearch-project/opensearch-php": "^2.4",
-        "rapidez/core": "^5.16",
+        "rapidez/core": "^5.17",
         "rapidez/laravel-scout-elasticsearch": "^1.0",
         "tormjens/eventy": "^0.8"
     },
