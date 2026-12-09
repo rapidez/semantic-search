@@ -2,6 +2,12 @@ includes:
     - ./vendor/rapidez/coding-standards/phpstan.neon
 
 parameters:
-    level: 1
+    level: 8
     paths:
         - src/
+    checkConfigTypes: true
+    configDirectories:
+        - config
+    ignoreErrors:
+        - '#^Result of static method TorMorten\\Eventy\\Events::#'
+    reportUnmatchedIgnoredErrors: false
