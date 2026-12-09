@@ -141,7 +141,7 @@ function queryVariants(query) {
     return [query, words.join('')]
 }
 
-// A typo like "bak fiets" should still find the compound word "bakfiets"
+// A typo like "back pack" should still find the compound word "backpack"
 function joinedQueryMatch(query, fields) {
     const [, joined] = queryVariants(query)
     if (!joined) {
@@ -158,7 +158,7 @@ function joinedQueryMatch(query, fields) {
     ]
 }
 
-// All words have to match, but they may be spread over the attributes, like "gazelle damesfiets"
+// All words have to match, but they may be spread over the attributes, like "cotton hoodie"
 function crossFieldsQueryMatch(query) {
     const crossFields = window.config.searchkit.cross_fields_attributes
     if (!crossFields?.fields?.length) {

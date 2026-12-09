@@ -107,18 +107,18 @@ return [
         ],
     ],
 
-    // Also search the query with the spaces removed, so a typo like "bak fiets"
-    // still finds the compound word "bakfiets".
+    // Also search the query with the spaces removed, so a typo like "back pack"
+    // still finds the compound word "backpack".
     'join_query_words' => true,
 
     // How many words of the search query have to match in the keyword queries, see:
     // https://docs.opensearch.org/latest/query-dsl/minimum-should-match/
     // Disabled (null) by default: any word matches. For example "2<-25%" requires all words
-    // up to 2 words, and 75% of the words for longer queries, so "handpomp vet" doesn't show every "handpomp".
+    // up to 2 words, and 75% of the words for longer queries, so "yoga bag" doesn't show every "yoga" product.
     'minimum_should_match' => null,
 
     // For queries with multiple words: all words have to match, spread over these fields.
-    // Disabled (no fields) by default. With the compound word fields "ontvetter bak" finds "ontvetterbak":
+    // Disabled (no fields) by default. With the compound word fields "zipper sweat shirt" finds "Zipper Sweatshirt":
     // 'fields' => ['name.language^8', 'semantic_search_compound_heads^6', 'semantic_search_compound_modifiers^3'],
     'compound_cross_fields' => [
         'fields' => [],
@@ -126,25 +126,26 @@ return [
     ],
 
     // Extra OpenSearch char filters for the language analyzers, keyed by name. They run
-    // before tokenizing, at index and search time, for example to make "e-bike",
-    // "e bike" and "ebike" the same word:
-    // 'ebike' => ['type' => 'pattern_replace', 'pattern' => '(?i)\\be[\\s-]+(bike)', 'replacement' => 'e$1'],
+    // before tokenizing, at index and search time, for example to make "full-zip",
+    // "full zip" and "fullzip" the same word:
+    // 'fullzip' => ['type' => 'pattern_replace', 'pattern' => '(?i)\\b(full)[\\s-]+(zip)', 'replacement' => '$1$2'],
     // For more control, hook into the "semantic-search.analysis" Eventy filter, it
     // receives the analysis settings and the language code.
     'char_filters' => [],
 
     // Multiply the search score of products with a value for these attributes, keyed by
-    // attribute code, e.g. 'ebike_type' => 2 so a search for a brand shows the bikes
-    // before the parts of that brand.
+    // attribute code, e.g. 'style_general' => 2 so a search for "yoga" shows the clothing
+    // before the yoga gear.
     'boost_attributes' => [],
 
-    // Attribute codes that describe what the product actually is (bike types, shoe
-    // types, etc.), so a search for "e-bike" ranks a bike above an accessory with
-    // "e-bike" in its name. Combined with the last category step into "semantic_search_product_type".
+    // Attribute codes that describe what the product actually is (e.g. style_general,
+    // style_bottom, style_bags), so a search for "short" ranks shorts above a
+    // "Short-Sleeve Tee". Combined with the last category step into "semantic_search_product_type".
     'product_type_attributes' => [],
 
     // Category paths starting with one of these are skipped when building the
-    // product type, e.g. marketing collections that don't describe the product.
+    // product type, e.g. marketing collections that don't describe the product,
+    // like 'Collections', 'Promotions' and 'What\'s New'.
     'product_type_excluded_category_prefixes' => [],
 
     // Attribute codes read from the product index when generating the decompound
@@ -152,7 +153,7 @@ return [
     'decompound_source_attributes' => ['name', 'category_lvl2', 'category_lvl3'],
 
     // Attribute codes included in the text that's embedded into a vector, with the
-    // label used in front of their value, e.g. 'Merk' => 'brand'. Order matters: the
+    // label used in front of their value, e.g. 'Material' => 'material'. Order matters: the
     // model truncates long texts, so put the most important attributes first.
     'content_attributes' => [],
 

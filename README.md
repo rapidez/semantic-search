@@ -60,18 +60,18 @@ The most important options in `config/rapidez/semantic-search.php`:
 | `decompound_source_attributes` | Attributes used to generate the compound word list |
 | `boost_attributes` | `'attribute_code' => factor`, boosts products with a value for the attribute |
 | `minimum_should_match` | How many words of the query have to match. Disabled (`null`, any word matches) by default. For example `2<-25%`: all words up to 2 words, 75% for longer queries |
-| `compound_cross_fields` | `fields` and `boost` of the query that matches all words over the name and the compound word parts, so "ontvetter bak" finds "ontvetterbak". Disabled (no fields) by default |
-| `char_filters` | Extra OpenSearch char filters, for example to make "e-bike" and "ebike" the same |
+| `compound_cross_fields` | `fields` and `boost` of the query that matches all words over the name and the compound word parts, so "zipper sweat shirt" finds "Zipper Sweatshirt". Disabled (no fields) by default |
+| `char_filters` | Extra OpenSearch char filters, for example to make "full-zip" and "full zip" the same |
 | `*_weight`, `product_type_boost_factor` | Weights of the fields this package adds to `rapidez.searchkit` |
 
 Use the `semantic-search.config` and `semantic-search.analysis` Eventy filters for more control.
 
 Word lists go in `resources/search/decompound/{language}.txt` and `resources/search/stemmer/{language}.txt`.
 
-To match words over multiple attributes (like "gazelle damesfiets"), add this to `config/rapidez/searchkit.php`:
+To match words over multiple attributes (like "cotton hoodie"), add this to `config/rapidez/searchkit.php`:
 
 ```php
-'cross_fields_attributes' => ['fields' => ['name', 'brand'], 'weight' => 4],
+'cross_fields_attributes' => ['fields' => ['name', 'material'], 'weight' => 4],
 ```
 
 ## Models
