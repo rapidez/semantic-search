@@ -61,7 +61,7 @@ trait BootsSemanticSearch
 
                 return implode(', ', array_filter($values, is_scalar(...)));
             };
-            $description = Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode((string) ($data[$descriptionAttribute] ?? '')))) ?? ''), $descriptionLength);
+            $description = Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags((string) ($data[$descriptionAttribute] ?? ''))) ?? ''), $descriptionLength);
 
             $data['semantic_search_content'] = config()->string('rapidez.semantic-search.semantic.passage_prefix', '') . collect([
                 $data['name'] ?? null,
